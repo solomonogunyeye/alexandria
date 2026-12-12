@@ -1,0 +1,36 @@
+{
+  "name": "alexandria",
+  "version": "0.1.0",
+  "description": "Universal AI Memory, Knowledge Management, Information Filing, Context Retrieval and Security Platform",
+  "repository": "https://github.com/solomonogunyeye/alexandria",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node src/index.js",
+    "migrate": "node scripts/migrate.js",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:security": "vitest run tests/security",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "cli": "node src/cli/cli.js",
+    "docs:validate": "node scripts/validate-docs.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "better-sqlite3": "^11.0.0",
+    "express": "^4.21.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/node": "^22.0.0",
+    "supertest": "^7.0.0",
+    "vitest": "^2.0.0"
+  }
+}
