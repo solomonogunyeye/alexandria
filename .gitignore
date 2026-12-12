@@ -1,0 +1,48 @@
+# Runtime data (created at runtime — not committed)
+data/
+*.db
+*.db-shm
+*.db-wal
+*.journal
+content/
+backups/
+cache/
+
+# Logs
+logs/
+*.log
+
+# Dependency directories
+node_modules/
+
+# Build / dist
+dist/
+build/
+.next/
+out/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Test reports
+test-results/
+*.xml
+
+# Snapshot of environment inventory paths (historical docs only — do not recreate)
+.kilo/
