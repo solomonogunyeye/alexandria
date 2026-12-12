@@ -304,6 +304,39 @@ function deleteSession(sessionId) {
   db.prepare('DELETE FROM sessions WHERE session_id = ?').run(sessionId);
 }
 
+/**
+ * Find and validate a session by token alone (without session ID).
+ * Used by integrations that only have the token.
+ */
+function resolveSessionFromToken(token) {
+  const db = getDb();
+  const sessions = db
+    .prepare('SELECT * FROM sessions WHERE is_active = 1 AND revoked_at IS NULL')
+    .all();
+  const now = new Date();
+  for (const session of sessions) {
+    if (new Date(session.expires_at) <= now) continue;
+    const presentedHash = crypto
+      .createHash('sha256')
+      .update(token)
+      .update(session.session_token_salt)
+      .digest('hex');
+    try {
+      if (
+        crypto.timingSafeEqual(
+          Buffer.from(presentedHash, 'hex'),
+          Buffer.from(session.session_token_hash, 'hex')
+        )
+      ) {
+        return validateSessionToken(session.session_id, token);
+      }
+    } catch (_err) {
+      continue;
+    }
+  }
+  return { ok: false, reason: 'session not found' };
+}
+
 module.exports = {
   createSession,
   validateSessionToken,
@@ -313,4 +346,5 @@ module.exports = {
   revokeSessionsForProject,
   deleteSession,
   generateSessionId,
+  resolveSessionFromToken,
 };

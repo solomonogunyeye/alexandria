@@ -1,12 +1,15 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const path = require('node:path');
 const express = require('express');
 const config = require('../config');
 const logger = require('../logger');
 const { initDb, closeDb, healthCheck } = require('../db');
 const sessionService = require('../auth/session-service');
 const routes = require('./routes');
+
+const PUBLIC_DIR = path.join(config.paths.appRoot, 'public');
 
 function parseCookies(cookieHeader) {
   if (!cookieHeader) return {};
@@ -110,6 +113,15 @@ async function createApp() {
       });
     });
     next();
+  });
+
+  // Serve static files from public directory
+  app.use(express.static(PUBLIC_DIR, { index: false }));
+
+  // SPA fallback: serve index.html for non-API routes
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) return next();
+    res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
   });
 
   app.get('/api/v1/health', (req, res) => {

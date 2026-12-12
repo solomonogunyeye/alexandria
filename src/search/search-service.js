@@ -196,11 +196,37 @@ function parseJsonField(value) {
   try { return value ? JSON.parse(value) : []; } catch (_e) { return []; }
 }
 
+function getRecordVersions(recordId, projectId) {
+  const db = getDb();
+  const archived = db.prepare(
+    `SELECT version_id, version_number, content_hash, content_size, created_at, created_by, change_summary
+     FROM record_versions WHERE record_id = ? ORDER BY version_number`
+  ).all(recordId);
+  const current = db.prepare(
+    `SELECT version as version_number, content_hash, content_size, updated_at as created_at, owner_id as created_by, 'current' as change_summary
+     FROM knowledge_records WHERE record_id = ? AND project_id = ?`
+  ).get(recordId, projectId);
+  const allVersions = [...archived];
+  if (current) allVersions.push({ version_id: 'current', ...current });
+  allVersions.sort((a, b) => a.version_number - b.version_number);
+  return allVersions;
+}
+
+function getHandovers(projectId, actorId, principalType) {
+  const db = getDb();
+  const rows = db.prepare(
+    `SELECT * FROM knowledge_records WHERE project_id = ? AND category = 'SESSION-HANDOVER' AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 5`
+  ).all(projectId);
+  return rows.map(metaOnly);
+}
+
 module.exports = {
   exactSearch,
   fullTextSearch,
   metadataSearch,
   projectContext,
+  getRecordVersions,
+  getHandovers,
   DEFAULT_LIMIT,
   MAX_LIMIT,
 };

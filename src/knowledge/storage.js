@@ -74,7 +74,7 @@ function writeContent({ projectId, recordId, version, content }) {
 
   // Atomic write: stage to temp file, fsync, then rename.
   fs.writeFileSync(tmpPath, buffer, { mode: 0o600 });
-  const fd = fs.openSync(tmpPath, 'r');
+  const fd = fs.openSync(tmpPath, 'r+');
   try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   fs.renameSync(tmpPath, filePath);
 
